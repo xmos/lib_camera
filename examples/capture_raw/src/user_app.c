@@ -32,7 +32,6 @@ void save_image(image_cfg_t* image, char* filename) {
 }
 
 void user_app(chanend_t c_cam) {
-
     // Create a Configuration
     camera_cfg_t config = {
         .offset_x = 0.2,

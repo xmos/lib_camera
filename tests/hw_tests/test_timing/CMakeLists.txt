@@ -6,9 +6,8 @@ project(test_timing)
 set(XMOS_SANDBOX_DIR ${CMAKE_CURRENT_LIST_DIR}/../../../..)
 message("XMOS_SANDBOX_DIR: ${XMOS_SANDBOX_DIR}")
 
-# Target, xscope
+# Target
 set(APP_HW_TARGET src/XK-EVK-XU316-AIV.xn)
-set(APP_XSCOPE_SRCS src/config.xscope)
 
 # Includes, Dependencies
 list(APPEND APP_INCLUDES src)
@@ -25,6 +24,7 @@ set(
     -DDEBUG_PRINT_ENABLE_CAM_ISP=1  # ISP debug prints
     -DDEBUG_PRINT_ENABLE_CAM_MIPI=1 # MIPI debug prints
     -DCONFIG_APPLY_AE=0 # Disable AE for this test
+    -DCAMERA_IO_USE_RUNTIME_XSCOPE=0 # Use own config.xscope (timed probes)
 )
 
 XMOS_REGISTER_APP()

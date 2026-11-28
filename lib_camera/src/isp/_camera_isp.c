@@ -23,6 +23,10 @@
 
 // -------- Globals & Constants -------------
 
+// AWB works on RGB888 only, AE on RGB and YUV
+#define SUPPORTED_AWB(mode) ((mode) == MODE_RGB1 || (mode) == MODE_RGB2 || (mode) == MODE_RGB4)
+#define SUPPORTED_AE(mode)  ((mode) != MODE_RAW)
+
 // MIPI packet size
 #define MIPI_MAX_PKT_SIZE_BYTES     ((SENSOR_WIDTH) + 4)
 #define MIPI_PKT_BUFFER_COUNT       (4)
@@ -93,15 +97,13 @@ void camera_isp_get_capture(chanend_t c_cam) {
 // -------- State handlers --------
 
 static
-void handle_unknown_packet(
-  mipi_data_type_t data_type) {
+void handle_unknown_packet(mipi_data_type_t data_type) {
   xassert(data_type < 0x3F && "Packet non valid");
 }
 
 static
-void handle_no_expected_lines() {
+void handle_no_expected_lines(void) {
   if (ph_state.in_line_number >= SENSOR_HEIGHT) {
-    // We've received more lines of image data than we expected.
     xassert(0 && "Recieved too many lines");
   }
 }
@@ -114,16 +116,25 @@ void handle_post_process(image_cfg_t* image)
     return;
   }
 
+  camera_mode_t mode = image->config->mode;
+
+#if !(CONFIG_APPLY_AWB || CONFIG_APPLY_AE)
+  (void)mode;
+  return;
+#endif
+
 #if (CONFIG_APPLY_AWB)
-  if (image->config->mode != MODE_YUV2) {
+  if (SUPPORTED_AWB(mode)) {
     camera_isp_white_balance(image);
   }
 #endif
 
 #if (CONFIG_APPLY_AE)
-  ph_state.ae_value = camera_isp_auto_exposure(image);
-  if (ph_state.ae_value) {
-    camera_sensor_set_exposure(ph_state.ae_value);
+  if (SUPPORTED_AE(mode)) {
+    ph_state.ae_value = camera_isp_auto_exposure(image);
+    if (ph_state.ae_value) {
+      camera_sensor_set_exposure(ph_state.ae_value);
+    }
   }
 #endif
 }
@@ -254,8 +265,9 @@ void camera_isp_packet_handler(
   const mipi_data_type_t data_type = MIPI_GET_DATA_TYPE(header);
 
   // Wait for a clean frame
-  if (ph_state.wait_for_frame_start
-    && data_type != MIPI_DT_FRAME_START) return;
+  if (ph_state.wait_for_frame_start && data_type != MIPI_DT_FRAME_START) {
+    return;
+  }
 
   // Timing
   static uint32_t t_init=0;

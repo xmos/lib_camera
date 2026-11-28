@@ -31,7 +31,6 @@ void save_image(image_cfg_t* image, char* filename) {
 }
 
 void user_app(chanend_t c_cam) {
-
     // Image and configuration
     const unsigned h = 200;
     const unsigned w = 200;

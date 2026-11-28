@@ -17,7 +17,7 @@ Run the following command from the current folder:
     cmake -G "Ninja" -B build
     ninja -C build
     # Run 
-    python ../../../python/run_xscope_bin.py bin/test_rotate_90.xe
+    xrun --xscope bin/test_rotate_90.xe
     # Decode Image
     python decode.py
     

@@ -9,10 +9,7 @@ message("XMOS_SANDBOX_DIR: ${XMOS_SANDBOX_DIR}")
 # target
 set(APP_HW_TARGET src/XK-EVK-XU316-AIV.xn)
 list(APPEND APP_INCLUDES src)
-list(APPEND APP_DEPENDENT_MODULES "lib_camera" "xscope_fileio(1.2.0)")
-
-# xscope
-set(APP_XSCOPE_SRCS src/config.xscope)
+list(APPEND APP_DEPENDENT_MODULES "lib_camera")
 
 # flags
 set(APP_COMPILER_FLAGS
