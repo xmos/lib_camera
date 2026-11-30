@@ -75,15 +75,9 @@ typedef struct {
 // -------- Image API -------------------
 void camera_isp_prepare_capture(chanend_t c_cam, image_cfg_t* image)
 {
-#if !(CONFIG_APPLY_AE)
-  (void)c_cam;
-  (void)image;
-  return;
-#endif
-  if (!SUPPORTED_AE(image->config->mode)) {
-    return; // no AE convergence possible
-  }
-  const unsigned max_steps = 20;
+  // Without AE there is nothing to converge: a single capture is enough
+  const unsigned max_steps =
+    (CONFIG_APPLY_AE && SUPPORTED_AE(image->config->mode)) ? 20 : 1;
   for (unsigned i = 0; i < max_steps; i++) {
     camera_isp_start_capture(c_cam, image);
     camera_isp_get_capture(c_cam);
