@@ -21,3 +21,5 @@ To run this test, from top level directory of the repo, run the following comman
     xrun --xscope --xscope-file xscope.vcd bin/test_timing.xe
     # xscope
     gtkwave xscope.vcd
+    # timing summary
+    python vcd_summary.py xscope.vcd
