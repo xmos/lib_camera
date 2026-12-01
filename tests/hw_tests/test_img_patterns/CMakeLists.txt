@@ -6,9 +6,8 @@ project(test_img_patterns)
 set(XMOS_SANDBOX_DIR ${CMAKE_CURRENT_LIST_DIR}/../../../..)
 message("XMOS_SANDBOX_DIR: ${XMOS_SANDBOX_DIR}")
 
-# Target, xscope
+# Target
 set(APP_HW_TARGET src/XK-EVK-XU316-AIV.xn)
-set(APP_XSCOPE_SRCS src/config.xscope)
 
 # Includes, Dependencies
 set(APP_INCLUDES src)

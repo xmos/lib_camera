@@ -1,4 +1,4 @@
-// Copyright 2023-2025 XMOS LIMITED.
+// Copyright 2023-2026 XMOS LIMITED.
 // This Software is subject to the terms of the XMOS Public Licence: Version 1.
 
 #include <stdio.h>
@@ -7,14 +7,34 @@
 #include <string.h>
 
 #include <xcore/assert.h>
+#include <xscope.h>
 
 #include "camera_io.h"
 #include "camera_utils.h"
 
 // -------------------- I/O -----------------------
 
+// camera_io writes enable xSCOPE I/O in lossless mode
+#ifndef CAMERA_IO_USE_RUNTIME_XSCOPE
+#define CAMERA_IO_USE_RUNTIME_XSCOPE (1)
+#endif
+
+static inline void camera_xscope_init(void)
+{
+#if CAMERA_IO_USE_RUNTIME_XSCOPE
+  static unsigned initialized = 0;
+  if (initialized) {
+    return;
+  }
+  xscope_config_io(XSCOPE_IO_BASIC);
+  xscope_mode_lossless();
+  initialized = 1;
+#endif
+}
+
 void camera_io_write_file(char * filename, uint8_t * data, const size_t size)
 {
+  camera_xscope_init();
   FILE * fp = fopen(filename, "wb");
   xassert(fp != NULL);
   fwrite(data, sizeof(uint8_t), size, fp);
@@ -33,19 +53,20 @@ void camera_io_read_file(char * filename, uint8_t * data, const size_t size)
 
 void camera_io_write_image_file(char * filename, uint8_t * image, const size_t height, const size_t width, const size_t channels)
 {
+  camera_xscope_init();
   unsigned line_len = width * channels;
   FILE * fp = fopen(filename, "wb");
   xassert(fp != NULL);
   for (unsigned line = 0; line < height; line++) {
     fwrite(image, sizeof(uint8_t), line_len, fp);
     image += line_len;
-    delay_milliseconds_cpp(1);
   }
   fclose(fp);
 }
 
 void camera_io_write_bmp_file(char * filename, uint8_t * image, const size_t height, const size_t width, const size_t channels)
 {
+  camera_xscope_init();
   const size_t file_header_len = 14;
   const size_t info_header_len = 40;
   const size_t img_offset = file_header_len + info_header_len;
@@ -129,6 +150,7 @@ void camera_io_write_bmp_file(char * filename, uint8_t * image, const size_t hei
 
 void write_bmp_greyscale(char * filename, uint8_t * image, const size_t height, const size_t width)
 {
+  camera_xscope_init();
   const size_t file_header_len = 14;
   const size_t info_header_len = 40;
   const size_t img_offset = file_header_len + info_header_len;
