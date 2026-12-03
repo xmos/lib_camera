@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include "api.h"  // ALIGNED_4
+#include "camera.h"  // ALIGNED_4
 
 extern const int8_t kernels_yuv422[16*32];
 extern const int16_t kernels_yuv422_sat[16];

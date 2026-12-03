@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#include "api.h"
+#include "camera.h"
 
 #include <kernels_rgb.h>
 
