@@ -7,12 +7,9 @@
 
 #include <xcore/channel.h>
 #include <xcore/select.h>
+#include <xcore/hwtimer.h>
 
 #include "camera.h"
-#include "camera_utils.h"
-#include "camera_isp.h"
-#include "camera_conv.h"
-#include "camera_io.h"
 
 #define DELAY_MILISECONDS 100
 #define FILE1_NAME "capture1.rgb"
@@ -21,7 +18,7 @@
 static
 void sim_model_invoke() {
     puts("Simulating model\n");
-    delay_milliseconds_cpp(DELAY_MILISECONDS);
+    hwtimer_delay_milliseconds(DELAY_MILISECONDS);
 }
 
 static

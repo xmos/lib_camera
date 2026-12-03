@@ -22,6 +22,8 @@
 TEST_GROUP_RUNNER(white_balance) {
     RUN_TEST_CASE(white_balance, white_balance__simple);
     RUN_TEST_CASE(white_balance, white_balance__odd);
+    RUN_TEST_CASE(white_balance, white_balance__rows);
+    RUN_TEST_CASE(white_balance, white_balance__rows_empty);
     //TODO add timings unit test
     //TODO add test for different sizes
 }
@@ -109,4 +111,65 @@ TEST(white_balance, white_balance__odd) // non multiple of 4 size
         // printf("buff[%d] = %d, buff2[%d] = %d\n", i, buff[i], i, buff2[i]);
         TEST_ASSERT_INT8_WITHIN(10, buff[i], buff2[i]);
     }
+}
+
+
+TEST(white_balance, white_balance__rows) // row range matches whole image, rest untouched
+{
+    const unsigned height = 10;
+    const unsigned width = 20; // multiple of 4, as the ISP requires (rows word aligned)
+    const unsigned channels = 3;
+    const unsigned row_size = width * channels;
+    const unsigned size = height * row_size;
+    const unsigned row = 3;
+    const unsigned num_rows = 4;
+    int8_t buff[size] ALIGNED_4 = { 0 };
+    int8_t orig[size] ALIGNED_4 = { 0 };
+    int8_t full[size] ALIGNED_4 = { 0 };
+    image_cfg_t image = {
+		.height = height,
+		.width = width,
+		.channels = channels,
+		.size = size,
+		.ptr = buff,
+		.config = NULL
+	};
+    fill_array_rand_int8(buff, size);
+    memcpy(orig, buff, size);
+    memcpy(full, buff, size);
+
+    camera_isp_white_balance_rows(&image, row, num_rows);
+    image.ptr = full;
+    camera_isp_white_balance(&image);
+
+    const unsigned start = row * row_size;
+    const unsigned end = (row + num_rows) * row_size;
+    TEST_ASSERT_EQUAL_INT8_ARRAY(orig, buff, start);
+    TEST_ASSERT_EQUAL_INT8_ARRAY(&full[start], &buff[start], end - start);
+    TEST_ASSERT_EQUAL_INT8_ARRAY(&orig[end], &buff[end], size - end);
+}
+
+
+TEST(white_balance, white_balance__rows_empty) // empty range leaves the image unchanged
+{
+    const unsigned height = 4;
+    const unsigned width = 8;
+    const unsigned channels = 3;
+    const unsigned size = height * width * channels;
+    int8_t buff[size] ALIGNED_4 = { 0 };
+    int8_t orig[size] ALIGNED_4 = { 0 };
+    image_cfg_t image = {
+		.height = height,
+		.width = width,
+		.channels = channels,
+		.size = size,
+		.ptr = buff,
+		.config = NULL
+	};
+    fill_array_rand_int8(buff, size);
+    memcpy(orig, buff, size);
+
+    camera_isp_white_balance_rows(&image, 2, 0);
+    camera_isp_white_balance_rows(&image, height, 0);
+    TEST_ASSERT_EQUAL_INT8_ARRAY(orig, buff, size);
 }

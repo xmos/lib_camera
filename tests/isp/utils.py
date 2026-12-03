@@ -139,51 +139,41 @@ class ImageDecoder(object):
         out_size = (self.height//2, self.width)
         img_out = np.zeros(out_size, dtype=np.int8)
 
-        c_y0 = [47, 61, 18]
-        c_u0 = [-27, -34, 82]
-        c_v0 = [80, -43, -13]
-        c_y1 = c_y0 #same for now
+        # BT.601 x128 (see kernels_yuv422.c)
+        c_y = [38, 75, 15]
+        c_u = [-22, -42, 64]
+        c_v = [64, -54, -10]
 
-        yk = 0
-        uk = 21
-        vk = 23
+        # white balance on raw: sat(sat(x + k) * g >> 6), gains in Q6
+        wb_k = {"r": 44, "g": 0, "b": 48}
+        wb_g = {"r": 98, "g": 64, "b": 102}
+
+        info = np.iinfo(np.int8)
+        sat = lambda v: int(np.clip(v, info.min, info.max))
+        def wb(x, ch):
+            t = sat(x + wb_k[ch])
+            # vlmul saturates symmetrically (-127..127)
+            return int(np.clip((t * wb_g[ch] + 32) >> 6, -info.max, info.max))
+        def mac(c, r, g, b):
+            return sat((c[0] * r + c[1] * g + c[2] * b + 64) >> 7)
 
         steps = 4
 
         for y in range(0, self.height - 2 + 1, 2):
             for x in range(0, self.width - 4 + 1, steps):
-                # Load 2 RAW pixels, converting from uint8 to int32
-                r0 = np.int32(img[y, x + 0]) - 128
-                g0 = np.int32(img[y, x + 1]) - 128
-                r1 = np.int32(img[y, x + 2]) - 128
-                g1 = np.int32(img[y, x + 3]) - 128
-                b0 = np.int32(img[y + 1, x + 1]) - 128
-                b1 = np.int32(img[y + 1, x + 3]) - 128
+                # Load 2 RAW blocks, converting from uint8 to int8 range, white balanced
+                r0 = wb(int(img[y, x + 0]) - 128, "r")
+                g0 = wb(int(img[y, x + 1]) - 128, "g")
+                r1 = wb(int(img[y, x + 2]) - 128, "r")
+                g1 = wb(int(img[y, x + 3]) - 128, "g")
+                b0 = wb(int(img[y + 1, x + 1]) - 128, "b")
+                b1 = wb(int(img[y + 1, x + 3]) - 128, "b")
 
-                # MACCS
-                Y0 = c_y0[0] * r0 + c_y0[1] * g0 + c_y0[2] * b0
-                U0 = c_u0[0] * r0 + c_u0[1] * g0 + c_u0[2] * b0
-                V0 = c_v0[0] * r0 + c_v0[1] * g0 + c_v0[2] * b0
-                Y1 = c_y1[0] * r1 + c_y1[1] * g1 + c_y1[2] * b1
-
-                # SAT
-                Y0 = Y0 >> 7
-                U0 = U0 >> 7
-                Y1 = Y1 >> 7
-                V0 = V0 >> 7
-                
-                # ADDS
-                Y0 += yk
-                U0 += uk
-                Y1 += yk
-                V0 += vk
-
-                # Convert to int8_t
-                info = np.iinfo(np.int8)
-                Y0 = np.clip(Y0, info.min, info.max).astype(np.int8)
-                U0 = np.clip(U0, info.min, info.max).astype(np.int8)
-                Y1 = np.clip(Y1, info.min, info.max).astype(np.int8)
-                V0 = np.clip(V0, info.min, info.max).astype(np.int8)
+                # MACCS + SAT (>> 7, rounded)
+                Y0 = mac(c_y, r0, g0, b0)
+                U0 = mac(c_u, r0, g0, b0)
+                V0 = mac(c_v, r0, g0, b0)
+                Y1 = mac(c_y, r1, g1, b1)
 
                 # Output
                 out_y = y // 2

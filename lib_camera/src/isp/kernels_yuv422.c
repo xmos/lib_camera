@@ -2,26 +2,34 @@
 // This Software is subject to the terms of the XMOS Public Licence: Version 1.
 
 #include <stdint.h>
-#include <stdlib.h>
-
 #include "kernels_yuv.h"
 
-// kernels (original, BT.601 in fixed point)
-/*
-static const int8_t a = 38, b = 75, c = 14;
-static const int8_t d = -21, e = -42, f = 64;
-static const int8_t g = 64, h = -53, i = -10;
-*/
+// BT.601 x128, U and V rows sum to 0 (grey -> neutral chroma), Y row sums to 128 (full range)
+static const int8_t a = 38, b = 75, c = 15;
+static const int8_t d = -22, e = -42, f = 64;
+static const int8_t g = 64, h = -54, i = -10;
 
-// kernels (with wb)
-static const int8_t a = 47, b = 61, c = 18;
-static const int8_t d = -27, e = -34, f = 82;
-static const int8_t g = 80, h = -43, i = -13;
+// white balance gains in Q6 and offsets k = 128 - 128 / gain (signed int8 domain)
+#define WB_GR   98   // 1.531
+#define WB_GG   64   // 1.0
+#define WB_GB   102  // 1.594
+#define WB_KR   44
+#define WB_KG   0
+#define WB_KB   48
 
-// offsets (wb)
-static const int8_t yk = 0;
-static const int8_t uk = 21;
-static const int8_t vk = 23;
+// block in vR: row 0 is R G R G ..., row 1 is G B G B ...
+const int8_t kernels_yuv422_wb_g[32] ALIGNED_4 = {
+    WB_GR, WB_GG, WB_GR, WB_GG, WB_GR, WB_GG, WB_GR, WB_GG,
+    WB_GR, WB_GG, WB_GR, WB_GG, WB_GR, WB_GG, WB_GR, WB_GG,
+    WB_GG, WB_GB, WB_GG, WB_GB, WB_GG, WB_GB, WB_GG, WB_GB,
+    WB_GG, WB_GB, WB_GG, WB_GB, WB_GG, WB_GB, WB_GG, WB_GB,
+};
+const int8_t kernels_yuv422_wb_k[32] ALIGNED_4 = {
+    WB_KR, WB_KG, WB_KR, WB_KG, WB_KR, WB_KG, WB_KR, WB_KG,
+    WB_KR, WB_KG, WB_KR, WB_KG, WB_KR, WB_KG, WB_KR, WB_KG,
+    WB_KG, WB_KB, WB_KG, WB_KB, WB_KG, WB_KB, WB_KG, WB_KB,
+    WB_KG, WB_KB, WB_KG, WB_KB, WB_KG, WB_KB, WB_KG, WB_KB,
+};
 
 const int8_t kernels_yuv422[16*32] ALIGNED_4 = {
     // kernels_yuv_v6
@@ -79,18 +87,4 @@ const int16_t kernels_yuv422_sat[16] ALIGNED_4 = {
     7,7,7,7,
     7,7,7,7,
     7,7,7,7,
-};
-
-const int8_t kernels_yuv422_adds[32] ALIGNED_4 = {
-    yk, uk, yk, vk,
-    yk, uk, yk, vk,
-    
-    yk, uk, yk, vk,
-    yk, uk, yk, vk,
-
-    yk, uk, yk, vk,
-    yk, uk, yk, vk,
-
-    yk, uk, yk, vk,
-    yk, uk, yk, vk,
 };

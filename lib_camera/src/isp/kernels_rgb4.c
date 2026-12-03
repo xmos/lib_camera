@@ -3,9 +3,11 @@
 
 #include <stdint.h>
 
+#include "api.h"
+
 #include <kernels_rgb.h>
 
-const int16_t kernel_rgb4_shifts[16] __attribute__((aligned(4))) = {
+const int16_t kernel_rgb4_shifts[16] ALIGNED_4 = {
     3,3,3,3,
     3,3,3,3,
     3,3,3,3,
@@ -16,7 +18,7 @@ const int16_t kernel_rgb4_shifts[16] __attribute__((aligned(4))) = {
 // kernel order is: 1,0
 
 // Due to VPU shifting, kernels are in BGR order so they will produce RGB pixels
-const int8_t kernels_rgb4[] __attribute__((aligned(4))) = {
+const int8_t kernels_rgb4[] ALIGNED_4 = {
 // kernel_rgb4_blue1
     0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 2, 0, 2,

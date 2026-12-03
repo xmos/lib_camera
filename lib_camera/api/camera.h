@@ -12,6 +12,12 @@
 #include "sensor_wrapper.h"  // sensor configuration
 #include "camera_conf_default.h" // build-time configuration (overridable)
 
+// Full API
+#include "camera_isp.h"
+#include "camera_io.h"
+#include "camera_utils.h"
+#include "camera_conv.h"
+
 C_API_START
 
 /**

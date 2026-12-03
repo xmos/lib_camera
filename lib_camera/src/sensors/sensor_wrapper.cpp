@@ -45,11 +45,11 @@ void camera_sensor_init() {
   // Init the I2C sensor first configuration
   int ret = 0;
   ret |= camera_sensor_ptr->initialize();
-  delay_milliseconds_cpp(100);
+  hwtimer_delay_milliseconds(100);
   ret |= camera_sensor_ptr->configure();
-  delay_milliseconds_cpp(500);
+  hwtimer_delay_milliseconds(500);
   ret |= camera_sensor_ptr->stream_start();
-  delay_milliseconds_cpp(500);
+  hwtimer_delay_milliseconds(500);
   xassert((ret == 0) && "Could not initialise camera");
 }
 

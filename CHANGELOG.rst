@@ -1,6 +1,21 @@
 lib_camera change log
 =====================
 
+2.2.0
+-----
+
+  * ADDED: streaming mode (``CONFIG_STREAMING``, ``CONFIG_STREAMING_FPS``).
+  * ADDED: ``camera_isp_line_callback`` to forward image rows as they are
+    produced.
+  * ADDED: ``camera_isp_stop`` to stop the sensor.
+  * CHANGED: ``camera.h`` includes the full API, a single include is enough.
+  * CHANGED: ``mipi_header_t`` and ``mipi_packet_t`` moved to ``camera_mipi.h``.
+  * CHANGED: RAW, RGB4 and YUV2 maximum row size is ``SENSOR_WIDTH``.
+  * CHANGED: white balance applied per row instead of at the end of the frame.
+  * CHANGED: captures start at a frame start and only complete frames are
+    delivered.
+  * CHANGED: in start/stop mode the sensor is in standby after initialisation.
+
 2.0.2
 -----
 

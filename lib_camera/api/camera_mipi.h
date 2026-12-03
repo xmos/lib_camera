@@ -10,6 +10,7 @@
 #include <xcore/port.h>
 
 #include "api.h"
+#include "camera_conf_default.h" // SENSOR_WIDTH
 
 // Mipi shim configuration
 #define MIPI_SHIM_STUFF_ENABLE      0 // enable mipi conversion
@@ -21,9 +22,6 @@
 // Mipi shim clock settings
 #define MIPI_CLK_DIV      1     // CLK DIVIDER
 #define MIPI_CFG_CLK_DIV  3     // CFG DIVIDER
-#ifndef MIPI_CLKBLK
-#define MIPI_CLKBLK XS1_CLKBLK_1
-#endif
 
 // Mipi shim configuration (MIPI_SHIM_CFG3)
 #define _ENABLE_LAN1       (1 << 14)
@@ -57,6 +55,16 @@
 #define MIPI_IS_LONG_PACKET(HEADER)   ((HEADER) & (MIPI_LONG_PACKET_MASK))
 #define MIPI_GET_DATA_TYPE(HEADER)    ((HEADER) & (MIPI_DATA_TYPE_MASK))
 #define MIPI_GET_WORD_COUNT(HEADER)   (((HEADER) >> 8) & 0xFFFF )
+
+// MIPI packet, as written by camera_mipi_rx: header word, then payload
+#define MIPI_MAX_PKT_SIZE_BYTES       ((SENSOR_WIDTH) + 4)
+
+typedef unsigned mipi_header_t;
+
+typedef struct {
+  mipi_header_t header;
+  uint8_t payload[MIPI_MAX_PKT_SIZE_BYTES];
+} mipi_packet_t;
 
 // Mipi shim configuration (MIPI_SHIM_CFG0)
 #define MIPI_SHIM_CFG0_PACK(DMUX_EN, DMUX_DT, DMUX_MODE, DMUX_STFF, DMUX_BIAS) \
@@ -149,6 +157,7 @@ typedef enum {
   // MIPI_DT_RESERVED_0x3E       = 0x3E,
 
   // 0x3F - Unavailable (0x3F is used for LRTE EPD Spacer)
+  MIPI_DT_INVALID = 0x3F, ///< Not a valid packet: receiver out of sync
 } mipi_data_type_t;
 
 // alias

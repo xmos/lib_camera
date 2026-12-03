@@ -26,8 +26,6 @@
 
 // -------- Globals & Constants -------------
 
-// MIPI packet size
-#define MIPI_MAX_PKT_SIZE_BYTES     ((SENSOR_WIDTH) + 4)
 #define MIPI_PKT_BUFFER_COUNT       (4)
 
 // Sensor State
@@ -46,12 +44,6 @@ static struct {
     0,  // capture_finished
     1,  // ae_value
 };
-
-// MIPI packet header
-typedef struct {
-  mipi_header_t header;                       // MIPI header 
-  uint8_t payload[MIPI_MAX_PKT_SIZE_BYTES];   // MIPI payload data
-} mipi_packet_t;
 
 // -------- State handlers --------
 void camera_isp_start_capture_xscope(chanend_t c_cam, image_cfg_t *image) {
@@ -226,7 +218,7 @@ void camera_isp_thread_xscope(
   //camera_sensor_start();
 
   // Wait for the sensor to start
-  delay_milliseconds_cpp(500);
+  hwtimer_delay_milliseconds(500);
 
   // Give the MIPI packet receiver a first buffer
   s_chan_out_word(c_pkt, (unsigned)&packet_buffer[pkt_idx]);

@@ -11,19 +11,19 @@
 #include "camera_utils.h"
 
 // -------------------- Delays -----------------------
-void delay_ticks_cpp(unsigned ticks){
+void hwtimer_delay_ticks(unsigned ticks){
   hwtimer_t tmr = hwtimer_alloc();
   hwtimer_delay(tmr, ticks);
   hwtimer_free(tmr);
 }
 
-void delay_milliseconds_cpp(unsigned delay) {
+void hwtimer_delay_milliseconds(unsigned delay) {
   hwtimer_t tmr = hwtimer_alloc();
   hwtimer_delay(tmr, delay * XS1_TIMER_MHZ * 1000);
   hwtimer_free(tmr);
 }
 
-void delay_seconds_cpp(unsigned int delay) {
+void hwtimer_delay_seconds(unsigned int delay) {
   hwtimer_t tmr = hwtimer_alloc();
   hwtimer_delay(tmr, delay * XS1_TIMER_HZ);
   hwtimer_free(tmr);
