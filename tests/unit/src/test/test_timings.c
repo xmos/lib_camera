@@ -105,6 +105,7 @@ TEST(timings, timing__gs)
 TEST(timings, timing__yuv_paths)
 {
   #define YW 200  // output pixels per row
+  #define YUV_ROW_BUDGET 5980  // 2 sensor lines of 29.9 us, in 10 ns ticks
   static int8_t raw[4][2 * YW] ALIGNED_8;
   static int8_t yuv[YW * 2] ALIGNED_8;
   static int8_t rgb[2 * YW * 3] ALIGNED_8;  // 2 output rows
@@ -136,6 +137,9 @@ TEST(timings, timing__yuv_paths)
   printf("  white balance                      %5u\n", (t2 - t1) / 2);
   printf("  rgb -> yuv (camera_rgb_to_yuv)     %5u\n", (t3 - t2) / 2);
   printf("  total alternative                  %5u\n", (t3 - t0) / 2);
-  printf("  budget (2 x 29.9 us)               %5u\n", 5980);
+  printf("  budget (2 x 29.9 us)               %5u\n", YUV_ROW_BUDGET);
   (void)yuv_px;
+
+  // streaming mode uses raw8_block_to_yuv422: it must fit the line budget
+  TEST_ASSERT_LESS_THAN_UINT32(YUV_ROW_BUDGET, t_yuv);
 }

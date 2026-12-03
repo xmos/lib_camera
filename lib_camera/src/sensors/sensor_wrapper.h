@@ -8,7 +8,7 @@
 
 #include <xccompat.h>
 
-#include "../../api/api.h" // relative: camera.h includes this file
+#include "camera_api.h"
 
 // I2C defines
 #define I2C_DEV_ADDR             0x10

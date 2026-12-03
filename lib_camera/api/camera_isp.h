@@ -7,7 +7,7 @@
 
 #include <stdint.h>
 
-#include "api.h"
+#include "camera_api.h"
 #include "xcore_compat.h"         // chanend types
 #include "camera_conf_default.h"  // SENSOR_WIDTH
 

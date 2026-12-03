@@ -9,7 +9,7 @@
 #include <xccompat.h>
 #include <xcore/port.h>
 
-#include "api.h"
+#include "camera_api.h"
 #include "camera_conf_default.h" // SENSOR_WIDTH
 
 // Mipi shim configuration
