@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 include($ENV{XMOS_CMAKE_PATH}/xcommon.cmake)
-project(unit_tests)
+project(unit)
 
 # sandbox
 set(XMOS_SANDBOX_DIR ${CMAKE_CURRENT_LIST_DIR}/../../..)
@@ -26,6 +26,7 @@ set(APP_COMPILER_FLAGS
     -Werror
     #-fxscope
     -mcmodel=large
+    -fcmdline-buffer-bytes=1024
     -Wno-xcore-fptrgroup)
 
 XMOS_REGISTER_APP()

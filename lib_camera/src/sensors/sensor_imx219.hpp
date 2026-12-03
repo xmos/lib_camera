@@ -23,11 +23,24 @@ class IMX219 : public SensorBase {
     pixel_format_t pix_fmt;
     binning_t binning_2x2;
 
+    uint16_t x_len;     ///< Output width in pixels (after binning)
+    uint16_t y_len;     ///< Output height in pixels (after binning)
+    uint16_t x_offset;  ///< First pixel array column read (full resolution, even)
+    uint16_t y_offset;  ///< First pixel array row read (full resolution, even)
+
+    uint16_t frame_length;    ///< Frame length in lines, 0 keeps the sensor default
+    uint16_t max_exp_lines;   ///< Exposure cap in lines, 0xFFFF means no cap
+
     /**
-     * @brief X and Y lenghts and offsets
+     * @brief Computes `frame_length` and `max_exp_lines` for streaming mode.
+     *
+     * The frame length gives a frame period of 1 / CONFIG_STREAMING_FPS. It is never shorter
+     * than the readout plus STREAMING_BLANK_LINES: if the target fps is not reachable the
+     * sensor runs as fast as possible. Exposure is capped to frame_length - EXPOSURE_FL_MARGIN,
+     * otherwise the sensor would extend the frame. Without CONFIG_STREAMING the sensor
+     * defaults are kept and exposure is not capped.
      */
-    uint16_t x_len, y_len;
-    uint16_t x_offset, y_offset;
+    void compute_streaming_timing();
 
     /**
      * @brief Get X and Y lenghts

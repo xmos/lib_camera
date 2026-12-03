@@ -7,6 +7,8 @@
 
 #include <xcore/channel.h>
 #include <xcore/select.h>
+#include <xcore/hwtimer.h>
+#include <print.h>
 
 #include "camera.h"
 #include "camera_utils.h"
@@ -60,7 +62,7 @@ void user_app(chanend_t c_cam)
         printf("Capture %u \n", i);
         camera_isp_start_capture(c_cam, &image);
         camera_isp_get_capture(c_cam);
-        delay_milliseconds_cpp(20);
+        hwtimer_delay_milliseconds(20);
     }
     unsigned t1 = get_reference_time();
     printf("Capture total time: %u [ticks]\n", (t1 - t0));

@@ -85,7 +85,7 @@ build/
 *.raw
 *.png
 *.rgb
-!tests/hw_tests/imgs/orig.png
+!tests/hw/imgs/orig.png
 
 # Documentation
 !doc/**/images/*.png

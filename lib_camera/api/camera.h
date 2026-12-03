@@ -7,10 +7,16 @@
 #include <stdlib.h> 
 #include <stdint.h>
 
-#include "api.h"
+#include "camera_api.h"
 #include "xcore_compat.h"    // chanend_t safe use from XC
 #include "sensor_wrapper.h"  // sensor configuration
 #include "camera_conf_default.h" // build-time configuration (overridable)
+
+// Full API
+#include "camera_isp.h"
+#include "camera_io.h"
+#include "camera_utils.h"
+#include "camera_conv.h"
 
 C_API_START
 

@@ -35,11 +35,11 @@ void camera_main(chanend_t c_cam){
 
     // Camera Init
     camera_mipi_ctx_t ctx = {
-        .p_mipi_clk = XS1_PORT_1O,
-        .p_mipi_rxa = XS1_PORT_1E,
-        .p_mipi_rxv = XS1_PORT_1I,
-        .p_mipi_rxd = XS1_PORT_8A,
-        .clk_mipi = MIPI_CLKBLK
+        .p_mipi_clk = CAMERA_PORT_MIPI_CLK,
+        .p_mipi_rxa = CAMERA_PORT_MIPI_RXA,
+        .p_mipi_rxv = CAMERA_PORT_MIPI_RXV,
+        .p_mipi_rxd = CAMERA_PORT_MIPI_RXD,
+        .clk_mipi = CAMERA_CLKBLK_MIPI
     };
     camera_mipi_init(&ctx);
 

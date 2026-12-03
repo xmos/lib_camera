@@ -1,0 +1,36 @@
+@startuml
+!include puml-theme-xmos.puml
+
+participant "User th" as USER
+participant "ISP th" as ISP
+participant "MIPI th" as MIPI
+participant "Sensor (I2C)" as I2C
+
+ISP -> I2C : camera_sensor_init()
+note over I2C: streaming (never stopped between captures)
+
+loop For each capture
+    USER -> ISP : camera_isp_start_capture()
+    ISP -> ISP : capture pending
+    MIPI -> ISP : MIPI_DT_FRAME_START
+    ISP -> ISP : start capturing
+    loop For each line
+        MIPI -> ISP : MIPI_DT_RAW8
+        ISP -> ISP : convert line (+ AWB per row)
+        ISP -> USER : camera_isp_line_callback(row)
+    end
+    MIPI -> ISP : MIPI_DT_FRAME_END
+    alt frame complete
+        ISP -> ISP : auto exposure
+        ISP --> USER : camera_isp_get_capture() returns
+    else lines lost
+        ISP -> ISP : drop frame, retry on next frame
+    end
+end
+
+USER -> ISP : camera_isp_stop()
+MIPI -> ISP : MIPI_DT_FRAME_END
+ISP -> I2C : camera_sensor_stop()
+ISP --> USER : camera_isp_stop() returns
+
+@enduml

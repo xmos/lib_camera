@@ -5,7 +5,7 @@
 
 #include <stdint.h>
 
-#include "api.h"
+#include "camera_api.h"
 
 C_API_START
 

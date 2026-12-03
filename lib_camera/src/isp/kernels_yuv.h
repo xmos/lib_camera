@@ -6,10 +6,9 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#ifndef ALIGNED_4
-#define ALIGNED_4 __attribute__((aligned(4)))
-#endif
+#include "camera.h"  // ALIGNED_4
 
 extern const int8_t kernels_yuv422[16*32];
 extern const int16_t kernels_yuv422_sat[16];
-extern const int8_t kernels_yuv422_adds[32];
+extern const int8_t kernels_yuv422_wb_g[32];
+extern const int8_t kernels_yuv422_wb_k[32];

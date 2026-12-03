@@ -53,16 +53,6 @@ pipeline {
             } // steps
           } // Checkout
 
-          stage('Examples build') {
-            steps{
-              dir("${REPO}/examples") {
-                withVenv {
-                  xcoreBuild()
-                }
-              }
-            }
-          } // Examples build
-
           stage('Tests build') {
             steps{
               dir("${REPO}/tests") {
@@ -73,22 +63,11 @@ pipeline {
             }
           } // Tests build
 
-          stage("Repo checks"){ // Needs to be placed after build stage for dependancies to be built
-            steps {
-              dir("${REPO}") {
-                withVenv {
-                  runRepoChecks("${WORKSPACE}/${REPO}")
-                }
-              }
-            }
-          } // Lib checks
-
-
           stage('Unit tests') {
             steps {
-              dir("${REPO}/tests/unit_tests") {
+              dir("${REPO}/tests/unit") {
                 withTools(params.TOOLS_VERSION) {
-                  sh 'xsim bin/unit_tests.xe'
+                  sh 'xsim bin/unit.xe'
                 }
               }
             }
@@ -96,7 +75,7 @@ pipeline {
 
           stage('ISP tests') {
             steps {
-              dir('lib_camera/tests/isp') {
+              dir("${REPO}/tests/isp") {
                 withVenv {
                   withTools(params.TOOLS_VERSION) {
                     sh 'pytest -n auto'
@@ -106,32 +85,63 @@ pipeline {
                 }
               }
             }
-          } // ISP tests 
-        
-          stage("Archive sandbox"){
+          } // ISP tests
+        } // stages
+      } // Build & Test
+
+      stage('Docs and lib checks') {
+        agent {label 'documentation'}
+        post {cleanup {xcoreCleanSandbox()}}
+        stages {
+          stage('Checkout') {
+            steps {
+              runningOn(env.NODE_NAME)
+              dir(REPO) {
+                checkoutScmShallow()
+                createVenv(reqFile: "requirements.txt")
+              }
+            }
+          } // Checkout
+
+          stage('Examples build') {
+            steps {
+              dir("${REPO}/examples") {
+                withVenv {
+                  xcoreBuild()
+                }
+              }
+            }
+          } // Examples build
+
+          stage('Repo checks') { // after a build, so the dependencies are fetched
+            steps {
+              warnError("Repo checks failed") {
+                dir(REPO) {
+                  withVenv {
+                    runRepoChecks("${WORKSPACE}/${REPO}")
+                  }
+                }
+              }
+            }
+          } // Repo checks
+
+          stage('Doc build') {
+            steps {
+              dir(REPO) {
+                withVenv {
+                  buildDocs()
+                }
+              }
+            }
+          } // Doc build
+
+          stage('Archive sandbox') {
             steps {
               archiveSandbox(REPO_NAME)
             }
           } // Archive sandbox
         } // stages
-        
-      } // Build & Test
-      
-      stage('Documentation') {
-        agent {label 'documentation'}
-        post {cleanup {xcoreCleanSandbox()}}
-        steps{
-          runningOn(env.NODE_NAME)
-          dir("${REPO}") {
-            checkoutScmShallow()
-            createVenv(reqFile: "requirements.txt")
-            withVenv {
-              buildDocs()
-            }
-          } 
-        }
-      } // Documentation
-
+      } // Docs and lib checks
 
     } // parallel
   } // CI

@@ -5,10 +5,7 @@
 
 #include <stdint.h>
 
-#include <print.h>
-#include <xcore/hwtimer.h>
-
-#include "api.h"
+#include "camera_api.h"
 
 
 C_API_START
@@ -18,13 +15,10 @@ C_API_START
  * @{
  */
 
-void delay_ticks_cpp(unsigned ticks);
-void delay_milliseconds_cpp(unsigned delay);
-void delay_seconds_cpp(unsigned int delay);
-void xmemcpy(
-  void* dst,
-  const void* src,
-  unsigned bytes);
+void hwtimer_delay_ticks(unsigned ticks);
+void hwtimer_delay_milliseconds(unsigned delay);
+void hwtimer_delay_seconds(unsigned int delay);
+void xmemcpy(void* dst, const void* src, unsigned bytes);
 
 /// @} endgroup camera_utils
 

@@ -24,7 +24,7 @@ The xcore.ai series of devices have an integrated MIPI transceiver. It uses seve
 
 The MIPI D-PHY is a receiver-only physical layer, accepting up to two differential lanes at data rates up to 1.5 GHz. A dedicated demultiplexer hardware multiplexes the two lanes and can optionally unpack common image formats.
 
-:numref:`resource-usage-table` shows the ports and clock blocks used by the MIPI D-PHY interface.
+:numref:`resource-usage-table` shows the ports and clock blocks used by the MIPI D-PHY interface. Each one can be changed through its macro in ``camera_conf.h`` (see :ref:`lib_camera_configuration`).
 
 .. list-table:: MIPI Communication Ports and Clock Blocks
     :header-rows: 1
@@ -33,14 +33,14 @@ The MIPI D-PHY is a receiver-only physical layer, accepting up to two differenti
     * - Resource
       - Description
     * - ``Port 1O``
-      - MIPI Clock. 1-bit port used for clocking the demultiplexer and the data port at the same frequency via a clock block. Configured via tile registers. Typically set to 100-200 MHz.
+      - MIPI Clock (``CAMERA_PORT_MIPI_CLK``). 1-bit port used for clocking the demultiplexer and the data port at the same frequency via a clock block. Configured via tile registers. Typically set to 100-200 MHz.
     * - ``Port 8A``
-      - MIPI Data. 8-bit port for receiving MIPI data from the demultiplexer. Clocked by the MIPI clock.
+      - MIPI Data (``CAMERA_PORT_MIPI_RXD``). 8-bit port for receiving MIPI data from the demultiplexer. Clocked by the MIPI clock.
     * - ``Port 1I``
-      - MIPI Valid. 1-bit port indicating when data on the data port is valid.
+      - MIPI Valid (``CAMERA_PORT_MIPI_RXV``). 1-bit port indicating when data on the data port is valid.
     * - ``Port 1E``
-      - MIPI Active. 1-bit port indicating when data on the data port is active.
-    * - ``MIPI_CLKBLK``
+      - MIPI Active (``CAMERA_PORT_MIPI_RXA``). 1-bit port indicating when data on the data port is active.
+    * - ``CAMERA_CLKBLK_MIPI``
       - MIPI clock block. Generates the MIPI clock from a reference clock.
 
 Thread Usage

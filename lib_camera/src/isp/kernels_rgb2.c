@@ -3,9 +3,11 @@
 
 #include <stdint.h>
 
+#include "camera.h"
+
 #include <kernels_rgb.h>
 
-const int16_t kernel_rgb2_shifts[16] __attribute__((aligned(4))) = {
+const int16_t kernel_rgb2_shifts[16] ALIGNED_4 = {
     1,1,1,1,
     1,1,1,1,
     1,1,1,1,
@@ -18,7 +20,7 @@ const int16_t kernel_rgb2_shifts[16] __attribute__((aligned(4))) = {
 // 4-7 second column
 
 // Due to VPU shifting, kernels are in BGR order so they will produce RGB pixels
-const int8_t kernels_rgb2[] __attribute__((aligned(4))) = {
+const int8_t kernels_rgb2[] ALIGNED_4 = {
 // blue3
     0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 2,

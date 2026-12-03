@@ -22,7 +22,7 @@ void SensorBase::i2c_init() {
     this->i2c_cfg.p_scl, 1, 0xC,
     this->i2c_cfg.p_sda, 0, 0xC,
     this->i2c_cfg.speed);
-  delay_milliseconds_cpp(100);
+  hwtimer_delay_milliseconds(100);
   debug_printf("I2C initialized.\n");
 }
 
@@ -67,7 +67,7 @@ int SensorBase::i2c_write_table(i2c_table_t table) {
     
     // pause if we reset the device
     if (address == sleep_adr) {
-      delay_ticks_cpp(sleep_ticks);
+      hwtimer_delay_ticks(sleep_ticks);
       debug_printf("sleep for %d ticks\n", sleep_ticks);
     }
 

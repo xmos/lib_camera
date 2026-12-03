@@ -8,22 +8,13 @@
 #include <xcore/channel.h>
 #include <xcore/select.h>
 
-#include <xscope.h>
-
 #include "camera.h"
 #include "camera_utils.h"
 #include "camera_isp.h"
 #include "camera_conv.h"
 #include "camera_io.h"
 
-#define DELAY_MILISECONDS 100
 #define FILE1_NAME "capture1.rgb"
-#define FILE2_NAME "capture2.rgb"
-
-
-extern void camera_isp_get_capture_xscope(chanend_t c_cam);
-extern void camera_isp_start_capture_xscope(chanend_t c_cam, image_cfg_t *image);
-
 
 static
 void save_image(image_cfg_t* image, char* filename) {
@@ -32,9 +23,6 @@ void save_image(image_cfg_t* image, char* filename) {
 }
 
 void user_app(chanend_t c_cam) {
-    // lossless xscope so image file writes to the host are not truncated
-    xscope_mode_lossless();
-
     // Image and configuration
     const unsigned h = 200;
     const unsigned w = 200;
@@ -57,26 +45,11 @@ void user_app(chanend_t c_cam) {
     };
 
     // wait a few seconds and ask somthing
-    delay_milliseconds_cpp(300);
-
-    // compute the image coordinates
+    hwtimer_delay_seconds(1);
+    
+    // set coords and send to ISP
     camera_isp_coordinates_compute(&image);
-    
-    const uint32_t n_captures = 10;
-    uint32_t t_start[n_captures];
-    uint32_t t_end[n_captures];
-
-    for (unsigned i = 0; i < n_captures; i++) {
-        t_start[i] = get_reference_time();
-        camera_isp_start_capture_xscope(c_cam, &image);
-        camera_isp_get_capture_xscope(c_cam);
-        t_end[i] = get_reference_time();
-    }
-    
-    for (unsigned i = 0; i < n_captures; i++) {
-        printf("Capture %d time:\t%f [ms]\n", i, (t_end[i] - t_start[i]) * 1e-5);
-    }
-    
-    save_image(&image, FILE2_NAME);
+    camera_isp_prepare_capture(c_cam, &image);
+    save_image(&image, FILE1_NAME);
     exit(0);
 }

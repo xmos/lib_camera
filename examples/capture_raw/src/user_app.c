@@ -9,10 +9,6 @@
 #include <xcore/select.h>
 
 #include "camera.h"
-#include "camera_utils.h"
-#include "camera_isp.h"
-#include "camera_conv.h"
-#include "camera_io.h"
 
 #define H   200
 #define W   200
@@ -22,7 +18,7 @@
 static
 void sim_model_invoke() {
     printf("Simulating model\n");
-    delay_milliseconds_cpp(DELAY_MILISECONDS);
+    hwtimer_delay_milliseconds(DELAY_MILISECONDS);
 }
 
 static
@@ -52,7 +48,7 @@ void user_app(chanend_t c_cam) {
     };
 
     // wait a few seconds and ask somthing
-    delay_seconds_cpp(3);
+    hwtimer_delay_seconds(3);
     
     // From here, it could be a while loop
     
