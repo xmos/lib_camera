@@ -13,7 +13,7 @@ set(
     -g
     -report
     -Wall
-    -fxscope
+    -DCAMERA_IO_USE_RUNTIME_XSCOPE=0
     -DDEBUG_PRINT_ENABLE_CAM_ISP=1
     -fcmdline-buffer-bytes=1024
     -DLIBXCORE_XASSERT_IS_ASSERT 

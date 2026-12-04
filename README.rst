@@ -54,6 +54,8 @@ Known issues
 
 - Output Image Size must be a multiple of four. 
 
+- RGB1: the first and last rows of the image are not converted.
+
 ****************
 Development repo
 ****************

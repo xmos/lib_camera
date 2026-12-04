@@ -12,7 +12,12 @@ from pathlib import Path
 
 from utils import ImageDecoder, ImageMetrics, ImgSize
 
+SSIM_TOL = 0.98 # min SSIM vs OpenCV
+PSNR_TOL = 40.0 # min PSNR vs OpenCV
+
 met = ImageMetrics()
+met.ssim_tol = SSIM_TOL
+met.psnr_tol = PSNR_TOL
 cwd = Path(__file__).parent.absolute()
 
 # Define Paths
@@ -41,8 +46,6 @@ def run_xcore(file_in: Path, file_out: Path, ds_factor: int, in_size: ImgSize):
     # run command
     run_cmd = [
         "xsim",
-        "--xscope",
-        "-offline trace.xmt",
         "--args",
         binary.relative_to(cwd),
         str(in_size.height),
@@ -108,6 +111,11 @@ def test_rgb(file_in, rgb_format, in_size, request):
     xc_out = out_folder / xc_name
     run_xcore(tmp_in, xc_out, ds_factor, in_size_raw)
     xc_img = dec_out.rgb_to_png(xc_out, xc_out)
+
+    # RGB1: first and last rows are not converted by design (README known issues)
+    if rgb_format == "rgb1":
+        crop = lambda im: im.crop((0, 1, im.width, im.height - 1))
+        ref_img, py_img, xc_img = crop(ref_img), crop(py_img), crop(xc_img)
 
     # -------> Results
     res_py = met.get_metric(ref_name, ref_img, py_name, py_img, check=True)

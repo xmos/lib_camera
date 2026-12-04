@@ -12,10 +12,14 @@ from pathlib import Path
 from utils import ImageDecoder, ImageMetrics, ImgSize
 
 RMSE_TOL = 3 # pixel rmse tolerance allowed
+SSIM_TOL = 0.98 # min SSIM vs OpenCV
+PSNR_TOL = 34.0 # min PSNR vs OpenCV
 
 # Globals
 met = ImageMetrics()
 met.rmse_tol = RMSE_TOL
+met.ssim_tol = SSIM_TOL
+met.psnr_tol = PSNR_TOL
 cwd = Path(__file__).parent.absolute()
 
 # Define Paths
@@ -32,8 +36,6 @@ def run_xcore(file_in: Path, file_out: Path, channels: int, in_size: ImgSize):
     # run command
     run_cmd = [
         "xsim",
-        "--xscope",
-        "-offline trace.xmt",
         "--args",
         binary.relative_to(cwd),
         str(in_size.height),
