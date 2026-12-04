@@ -115,9 +115,9 @@ class ImageDecoder(object):
         img = cv2.resize(img, dest_shape, interpolation=cv2.INTER_LINEAR)
         # Do AWB uint8
         img = self.rgb_apply_static_wb_uint8(img)
-        yuv = cv2.cvtColor(img, cv2.COLOR_RGB2YUV) # default opencv is bgr
-        # Extract Y, U, V channels
-        Y = yuv[:, :, 0]; U = yuv[:, :, 1]; V = yuv[:, :, 2]
+        yuv = cv2.cvtColor(img, cv2.COLOR_RGB2YCrCb) # BT.601 YCbCr, as the xcore
+        # Extract Y, U (Cb), V (Cr) channels
+        Y = yuv[:, :, 0]; U = yuv[:, :, 2]; V = yuv[:, :, 1]
         # Subsample U and V channels
         U_sub = U[:, ::2]  # Take every second U value
         V_sub = V[:, ::2]  # Take every second V value 
@@ -218,7 +218,7 @@ class ImageDecoder(object):
         self.check_kernels(kernels)
         img = self._imgread(input_name)
         out_size = (self.height, self.width, 3)
-        img_out = np.zeros(out_size, dtype=np.float32)
+        img_out = np.full(out_size, 128, dtype=np.float32)  # first and last rows not converted (int8 0)
         for j in range(0, self.height - 2, 2):
             for i in range(0, self.width, 8):
                 block_4x8 = img[j : j + 4, i : i + 8].flatten()

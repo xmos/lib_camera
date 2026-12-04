@@ -33,8 +33,6 @@ def run_xcore(file_in: Path, file_out: Path, channels: int, in_size: ImgSize):
     # run command
     run_cmd = [
         "xsim",
-        "--xscope",
-        "-offline trace.xmt",
         "--args",
         binary.relative_to(cwd),
         str(in_size.height),
