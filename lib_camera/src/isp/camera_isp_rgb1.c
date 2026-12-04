@@ -35,9 +35,9 @@ void camera_isp_raw8_to_rgb1(image_cfg_t* image, int8_t* data_in, unsigned senso
     // odd line: new line in row 3, demosaic rows roi_ln - 3 .. roi_ln into their middle rows
     xmemcpy(&input_rows[3][0], src, width);
 
-    // first and last rows not converted
+    // skip until rows 0 .. 3 are in
     if (roi_ln < 3) {return;}
-    
+
     // demosaic the middle rows
     demosaic_2ln_raw8_to_rgb(image->ptr, &input_rows[0][0], roi_ln - 2, width, MODE_RGB1_MAX_SIZE);
 }
